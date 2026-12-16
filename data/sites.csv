@@ -1,0 +1,41 @@
+name,url,language,type,verified_tipster_records,notes
+Forebet,https://www.forebet.com/en/football-tips-and-predictions-for-today,en+many,model,no,Math model; ~800+ leagues; also /fr /es /pt /it /de etc
+PredictZ,https://www.predictz.com/predictions/,en,model,no,Daily score predictions + stats
+Vitibet,https://www.vitibet.com/index.php?clanek=quicktips&sekce=fotbal&lang=en,en+cs,model,no,Math model; many sports
+WinDrawWin,https://www.windrawwin.com/predictions/today/,en,model,no,Correct-score predictions since 2003
+Zulubet,https://www.zulubet.com/,en,model,no,Daily 1X2 probabilities
+Statarea,https://www.statarea.com/predictions,en,model,no,Daily predictions + stats
+Oddslot,https://oddslot.com/tips/,en+es,model,no,Free tips with probability %; also /es/pronosticos/
+FootballPredictions.NET,https://footballpredictions.net/,en+fr+es,editorial,no,Daily tips; /fr and /es versions
+AccuratePredict,https://accuratepredict.com/,en,model,no,AI predictions + booking code converter
+SoccerPredictions.net,https://soccerpredictions.net/,en,editorial,no,Daily tips + accas
+Betloy,https://www.betloy.com/,en,editorial,no,Free bet codes (Nigeria-focused)
+Tips180,https://www.tips180.com/,en,editorial,no,Nigeria-focused daily tips
+Footystats,https://footystats.org/predictions/,en,model,no,Stats-based picks (BTTS/Over)
+Scores24,https://scores24.live/en/predictions/soccer/today,en+es+ru+pt+more,editorial+community,partial,Shows most-voted predictions by users
+Tips.gg,https://tips.gg/football/,en,community,yes,Community picks with tipster stats
+Oddspedia,https://oddspedia.com/football/picks,en+many,community,yes,Free community picks
+OLBG,https://www.olbg.com/betting-tips/Football/1,en,community,yes,Tipster rankings by profit/strike rate; shows most-tipped selections
+BettingExpert,https://www.bettingexpert.com/football,en+da+more,community,yes,Tipster profit/yield history; hot tips page
+Blogabet,https://blogabet.com/,en,community,yes,Thousands of tipsters with verified yield; free picks visible on many
+Tipstrr,https://tipstrr.com/,en,community,yes,Verified records; some free tipsters
+Pyckio,https://pyckio.com/,en,community,yes,Pinnacle-odds verified tipsters
+Gainblers,https://gainblers.com/la/pronosticos/futbol/,es+it+pt,community,yes,Spanish-language tipster community (/es /mx /cl /it)
+MediaPronos,https://mediapronos.com/,fr,community,yes,Tipster records by author since 2010
+RueDesJoueurs,https://www.ruedesjoueurs.com/pronostics/foot.html,fr,editorial+community,partial,Daily pronos + player pronostics
+SportyTrader,https://www.sportytrader.com/en/betting-tips/football/,en+fr+es+it+pt+de,editorial,no,Multi-language editorial tips
+Apuestas-Deportivas.es,https://www.apuestas-deportivas.es/,es,editorial,no,Spanish editorial tips
+BetBrothers,https://betbrothers.es/pronosticos-deportivos/pronosticos-futbol,es,editorial,no,Spanish editorial tips
+Xscores pronos,https://www.xscores.com/paris-sportifs/pronostic-football/,fr,editorial,no,French daily pronos
+Kickform,https://www.kickform.de/,de,model,no,German model-based tips
+Wettbasis,https://www.wettbasis.com/wett-tipps/,de,editorial,no,German betting tips
+Infobetting,https://www.infobetting.com/pronostici/,it,editorial,no,Italian pronostici
+Iddaa tahmin (Nesine forum),https://www.nesine.com/iddaa,tr,community,partial,Turkish coupons; heavy JS
+Liga Stavok,https://www.ligastavok.ru/,ru,editorial,no,Russian; many tipsters also on Telegram
+Vprognoze,https://vprognoze.ru/,ru,community,yes,Russian tipster competitions with records
+Stavka.tv,https://stavka.tv/predictions,ru,editorial+community,partial,Russian predictions + user forecasts
+Palpites (Academia das Apostas),https://www.academiadasapostasbrasil.com/,pt,editorial+community,partial,Brazil/Portugal tips
+Betensured,https://www.betensured.com/,en,editorial,no,Kenya/Nigeria-focused
+Victorspredict,https://www.victorspredict.com/,en,editorial,no,Nigeria-focused
+Adibet,https://www.adibet.com/,en,editorial,no,Daily tips; simple HTML
+Nerdytips,https://nerdytips.com/,en,model,no,AI tips with stated accuracy
