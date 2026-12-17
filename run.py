@@ -5,11 +5,12 @@
     python run.py telegram     # read channels, extract picks + codes, discover new channels
     python run.py sites        # read free prediction websites
     python run.py directory    # pull extra channels from directory searches (weekly is plenty)
+    python run.py slips        # build today's SportyBet booking codes
     python run.py report       # settle results and rebuild docs/index.html
 """
 import sys
 from datetime import datetime, timezone
-from radar import db, fixtures, collect, sites, rank, report
+from radar import db, fixtures, collect, sites, rank, report, slips
 
 
 def load_fixtures(con):
@@ -27,8 +28,14 @@ def main(step: str):
         print("Directory candidates added:", collect.discover_from_directory(con))
     if step in ("all", "sites"):
         print("Site picks:", sites.collect_sites(con, fx))
-    if step in ("all", "report"):
+    if step in ("all", "report", "slips"):
         print("Settled:", rank.settle(con))
+    if step in ("all", "slips"):
+        try:
+            slips.build(con)
+        except Exception as e:          # never let slip-making break the daily report
+            print("Slips failed:", e)
+    if step in ("all", "report", "slips"):
         report.build(con)
 
 

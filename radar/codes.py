@@ -96,3 +96,50 @@ def decode_sportybet(code: str, countries=("ng", "gh", "ke")) -> list[dict]:
 
 
 DECODERS = {"sportybet": decode_sportybet}
+
+
+def _bet9ja_market(key: str, m_name: str, sign: str, home: str, away: str):
+    """Bet9ja keys look like 'S_1X22_12' (market S_1X2…, sign 1). Map to our markets."""
+    k, mn, sg = key.upper(), (m_name or "").upper(), (sign or "").upper().strip()
+    if k.startswith("S_1X2") or mn.startswith("1X2"):
+        return {"1": ("1X2", "home"), "X": ("1X2", "draw"), "2": ("1X2", "away")}.get(sg)
+    if "DOUBLE" in mn or k.startswith("S_DC"):
+        return ("DC", sg) if sg in ("1X", "X2", "12") else None
+    if "GG" in mn or "BOTH" in mn or k.startswith("S_GGNG"):
+        return {"GG": ("BTTS", "yes"), "YES": ("BTTS", "yes"), "NG": ("BTTS", "no"), "NO": ("BTTS", "no")}.get(sg)
+    if "DNB" in mn or "DRAW NO BET" in mn:
+        return {"1": ("DNB", "home"), "2": ("DNB", "away")}.get(sg)
+    if "O/U" in mn or "OVER" in mn or k.startswith("S_OU"):
+        line = re.search(r"@?(\d+(?:\.5))", key) or re.search(r"(\d+(?:\.5))", mn)
+        if line and sg[:1] in ("O", "U"):
+            return ("OU", f"{'over' if sg[0] == 'O' else 'under'} {line.group(1)}")
+    return parse_market(f"{m_name} {sign}", home, away)
+
+
+def decode_bet9ja(code: str) -> list[dict]:
+    """Bet9ja's own 'Book a Bet' lookup (no login): the call its betslip makes when you load a code."""
+    data = http.get(f"https://sports.bet9ja.com/desktop/feapi/CouponAjax/GetBookABetCoupon?couponCode={code}",
+                    json=True, headers={"Referer": "https://sports.bet9ja.com/"})
+    if not data or data.get("R") != "OK":
+        return []
+    legs = []
+    for key, o in ((data.get("D") or {}).get("O") or {}).items():
+        if o.get("SPORT_ID") not in (1, "1", None):          # football only
+            continue
+        name = o.get("E_NAME", "")
+        if " - " not in name:
+            continue
+        home, away = name.split(" - ", 1)
+        mk = _bet9ja_market(key.split("$")[-1], o.get("M_NAME", ""), o.get("SGN", ""), home, away)
+        if not mk:
+            continue
+        try:
+            odds = float(o.get("V"))
+        except (TypeError, ValueError):
+            odds = None
+        legs.append({"home": home.strip(), "away": away.strip(), "kickoff": o.get("STARTDATEUTC"),
+                     "market": mk[0], "selection": mk[1], "odds": odds})
+    return legs
+
+
+DECODERS["bet9ja"] = decode_bet9ja

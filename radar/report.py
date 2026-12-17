@@ -4,6 +4,7 @@ import html
 import os
 from .config import DOCS_DIR
 from .rank import consensus, leaderboard, shared_codes
+from .slips import latest as latest_slips
 from .timeutil import iso
 
 MARKET_LABEL = {"1X2": {"home": "Home win", "away": "Away win", "draw": "Draw"},
@@ -62,6 +63,19 @@ def build(con):
     code_rows = [[c["bookie"], c["code"], c["channels"], "yes" if c["decoded"] == 1 else "no – open the post",
                   f"https://t.me/{c['first_post']}"] for c in codes]
 
+    slip_html = ""
+    for sl in latest_slips(con):
+        legs = "".join(f"<li>{_t(l['match'])} – <b>{_t(label(l['market'], l['selection']))}</b> "
+                       f"@ {_t(l['odds'])} <span class='meta'>({l['sources']} sources"
+                       f"{', ' + str(l['proven']) + ' proven' if l['proven'] else ''})</span></li>" for l in sl["legs"])
+        if sl["code"]:
+            head = (f"<div class='code'>{_t(sl['code'])}</div><a href='https://www.sportybet.com/?shareCode="
+                    f"{_t(sl['code'])}&c=ng'>Open in SportyBet</a>")
+        else:
+            head = f"<div class='meta'>No code: {_t(sl['note'])}. Add these games by hand.</div>"
+        slip_html += (f"<div class='card slip'><div class='meta'>{_t(sl['title'])} · total odds {_t(sl['total_odds'])}"
+                      f" · {len(sl['legs'])} games</div>{head}<ul>{legs}</ul></div>")
+
     _csv("most_picked_selections.csv", sel_h, sel_rows)
     _csv("most_picked_games.csv", game_h, game_rows)
     _csv("tipster_leaderboard.csv", board_h, board_rows)
@@ -74,7 +88,8 @@ body{{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#161
 main{{max-width:1100px;margin:auto;padding:16px}} h1{{margin:.2em 0}} h2{{margin-top:1.6em}}
 .meta{{color:#5b6270;font-size:13px}} .cards{{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}}
 .card{{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:10px 14px}}
-.card b{{display:block;font-size:22px}} .scroll{{overflow-x:auto}}
+.card b{{display:block;font-size:22px}} .slip{{min-width:260px;flex:1}} .slip ul{{padding-left:18px;margin:6px 0 0}}
+.code{{font:700 26px ui-monospace,monospace;letter-spacing:2px;margin:4px 0}} .meta{{color:#5b6270;font-size:13px}} .scroll{{overflow-x:auto}}
 table{{border-collapse:collapse;width:100%;background:#fff;font-size:14px}}
 th,td{{padding:7px 9px;border-bottom:1px solid #eceef1;text-align:left;white-space:nowrap}}
 th{{background:#fafbfc;position:sticky;top:0}} .note{{font-size:13px;color:#5b6270;max-width:70ch}}
@@ -86,6 +101,10 @@ th{{background:#fafbfc;position:sticky;top:0}} .note{{font-size:13px;color:#5b62
 <div class="card"><b>{ch.get('scam_risk', 0)}</b>flagged "fixed match" sellers (excluded)</div>
 <div class="card"><b>{sum(1 for b in board if b['proven'])}</b>proven sources</div>
 </div>
+<h2>Today's SportyBet codes</h2>
+<p class="note">Built automatically from the picks below. A code is only a betslip, so load it in the SportyBet app,
+check the games and odds, and decide yourself. Odds can move after the code is made.</p>
+<div class="cards">{slip_html or '<p class="note">No slips this run.</p>'}</div>
 <h2>Picked by proven tipsters</h2>
 <p class="note">Only picks backed by at least one source with {''}30+ settled picks and a good record. Empty for the first few weeks while records build up.</p>
 {_table(sel_h, proven_rows) if proven_rows else '<p class="note">Not enough settled history yet.</p>'}

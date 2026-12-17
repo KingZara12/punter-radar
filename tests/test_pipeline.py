@@ -139,3 +139,65 @@ def test_real_world_slip():
 Total odds: 4.20
 SportyBet code: 7HG4KL"""
     assert picks(t) == {("espn:1", "OU", "over 1.5"), ("espn:3", "1X2", "home"), ("espn:2", "DC", "X2")}
+
+
+def test_codes_ignore_words_and_promos():
+    t = "Use promo code HUGO500 on 1XBET\nBOOKING CODE below\nDIGITAIN\nCorrect score 3X18X"
+    assert codes.find_codes(t) == []
+    assert ("bet9ja", "65Z6L5V") in codes.find_codes("Bet9ja: 65Z6L5V")
+
+
+def test_site_skips_percentages():
+    from radar.sites import scrape_generic, TeamLookup
+    html = "<table><tr><td>Arsenal</td><td>Chelsea</td><td>45</td><td>12</td><td>43</td><td>2-1</td></tr></table>"
+    assert scrape_generic(html, TeamLookup(FIXTURES), IDX) == []
+
+
+def test_slips_build(monkeypatch):
+    from radar import slips, http as h
+    tmp = tempfile.mkdtemp()
+    con = db.connect(os.path.join(tmp, "s.db"))
+    for fx in FIXTURES:
+        con.execute("INSERT INTO fixtures VALUES (:fixture_id,:league,:kickoff,:home,:away,:home_goals,:away_goals,:finished)", fx)
+    for u in ("a", "b", "c"):
+        con.execute("INSERT INTO channels(username,status) VALUES (?, 'active')", (u,))
+        for txt in ("Arsenal vs Chelsea - Over 2.5", "Napoli v Lazio - GG", "Real Madrid vs Getafe: 1"):
+            for pk in extract_picks(txt, IDX, iso(NOW)):
+                con.execute("INSERT INTO picks(source_type,source,ref,fixture_id,market,selection,odds,posted_at) VALUES ('telegram',?,?,?,?,?,?,?)",
+                            (u, "1", pk["fixture_id"], pk["market"], pk["selection"], pk["odds"], iso(NOW)))
+    con.commit()
+    ko_ms = int(datetime.fromisoformat(KO.replace("Z", "+00:00")).timestamp() * 1000)
+    ev = lambda eid, h_, a_: {"eventId": eid, "homeTeamName": h_, "awayTeamName": a_, "estimateStartTime": ko_ms, "markets": [
+        {"id": "1", "outcomes": [{"id": "1", "odds": "1.35", "isActive": 1}, {"id": "2", "odds": "4"}, {"id": "3", "odds": "7"}]},
+        {"id": "18", "specifier": "total=2.5", "outcomes": [{"id": "12", "odds": "1.55", "isActive": 1}, {"id": "13", "odds": "2.4", "isActive": 1}]},
+        {"id": "29", "outcomes": [{"id": "74", "odds": "1.70", "isActive": 1}, {"id": "76", "odds": "2.0", "isActive": 1}]}]}
+    events = {"bizCode": 10000, "data": {"tournaments": [{"name": "X", "categoryName": "Y", "events": [
+        ev("sr:match:1", "Arsenal FC", "Chelsea FC"), ev("sr:match:2", "SSC Napoli", "SS Lazio"), ev("sr:match:3", "Real Madrid", "Getafe CF")]}]}}
+    sent = []
+
+    def fake_get(url, **kw):
+        if "pcUpcomingEvents" in url:
+            return events if "pageNum=1&" in url else {"data": {"tournaments": []}}
+        if "/orders/share/" in url:
+            return {"data": {"outcomes": [1] * len(sent[-1]["selections"])}}
+    def fake_post(url, body, **kw):
+        sent.append(body)
+        return 200, {"bizCode": 10000, "data": {"shareCode": f"ABC{len(sent)}"}}
+    monkeypatch.setattr(h, "get", fake_get)
+    monkeypatch.setattr(h, "post_json", fake_post)
+    made = slips.build(con, min_lead_minutes=0)
+    names = {m["slip"]: m for m in made}
+    assert names["most"]["code"] and len(names["most"]["legs"]) == 3
+    assert names["banker"]["legs"][0]["match"] in ("Real Madrid vs Getafe", "Arsenal vs Chelsea")
+    assert all(l["odds"] <= 1.60 for l in names["banker"]["legs"])
+    assert {s["outcomeId"] for s in sent[0]["selections"]} <= {"1", "12", "74"}
+    report.DOCS_DIR = tmp
+    report.build(con)
+    assert "ABC" in open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
+
+
+def test_bet9ja_mapping():
+    from radar.codes import _bet9ja_market
+    assert _bet9ja_market("S_1X21_11", "1X2 1UP", "1", "a", "b") == ("1X2", "home")
+    assert _bet9ja_market("S_GGNG_GG", "GG/NG", "GG", "a", "b") == ("BTTS", "yes")
+    assert _bet9ja_market("S_DC_1X", "Double Chance", "1X", "a", "b") == ("DC", "1X")
