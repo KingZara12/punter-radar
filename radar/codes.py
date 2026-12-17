@@ -19,6 +19,9 @@ BOOKIES = {
     "paripesa": r"pari\s*pesa",
     "betwinner": r"bet\s*winner",
 }
+NOT_CODES = {"ODDS", "CODE", "CODES", "VIP", "FREE", "BTTS", "BOOKING", "BOOKED", "TOTAL", "SPORTYBET",
+             "BET9JA", "1XBET", "MELBET", "BETKING", "MSPORT", "BETWAY", "22BET", "PARIPESA", "BETWINNER",
+             "DIGITAIN", "SURE", "WIN", "WINS", "TODAY", "GAMES", "TICKET", "SLIP", "LIVE", "OVER", "UNDER"}
 CODE_TOKEN = re.compile(r"(?<![A-Za-z0-9])([A-Z0-9]{5,12})(?![A-Za-z0-9])")
 CODE_WORD = re.compile(r"\b(?:code|codes|booking|bc|c[oó]digo|cupom|coupon|kod|код)\b", re.I)
 
@@ -36,7 +39,14 @@ def find_codes(text: str) -> list[tuple[str, str]]:
         for tok in CODE_TOKEN.findall(line):
             if tok.isdigit() and bookie != "1xbet":     # 1xBet codes are often numeric
                 continue
-            if re.fullmatch(r"\d{1,2}[.,]?\d*", tok) or tok in {"ODDS", "CODE", "VIP", "FREE", "BTTS"}:
+            if re.fullmatch(r"\d{1,2}[.,]?\d*", tok) or tok in NOT_CODES:
+                continue
+            if re.fullmatch(r"\d+X\d*X?|X\d+X?", tok):        # odds/score shorthand like 3X18X
+                continue
+            if bookie is None and not (len(tok) >= 6 and re.search(r"[A-Z]", tok) and re.search(r"\d", tok)):
+                continue
+            if re.search(r"(promo|bonus|use\s+code|register|sign\s*up|kod\s*promo|c[oó]digo\s*promo)", ctx, re.I) \
+                    and not re.search(r"book", ctx, re.I):
                 continue
             if not re.search(r"\d", tok) and len(tok) < 6:
                 continue

@@ -10,12 +10,13 @@ BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/scoreboard
 
 # "all" covers most competitions; the named leagues are a fallback if "all" is thin.
 LEAGUES = [
-    "all", "eng.1", "eng.2", "eng.3", "eng.4", "eng.fa", "eng.league_cup", "sco.1",
+    "eng.1", "eng.2", "eng.3", "eng.4", "eng.fa", "eng.league_cup", "sco.1",
     "esp.1", "esp.2", "ita.1", "ita.2", "ger.1", "ger.2", "fra.1", "fra.2", "ned.1", "por.1",
     "bel.1", "tur.1", "gre.1", "aut.1", "sui.1", "den.1", "nor.1", "swe.1", "rus.1",
     "uefa.champions", "uefa.europa", "uefa.europa.conf", "usa.1", "mex.1", "bra.1", "arg.1",
     "col.1", "chi.1", "sau.1", "jpn.1", "kor.1", "aus.1", "rsa.1", "nga.1", "egy.1",
     "caf.nations", "conmebol.libertadores", "fifa.world", "fifa.friendly",
+    "all",   # last: catches every competition not listed above
 ]
 
 

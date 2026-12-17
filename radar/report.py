@@ -13,6 +13,8 @@ MARKET_LABEL = {"1X2": {"home": "Home win", "away": "Away win", "draw": "Draw"},
 
 
 def label(market, sel):
+    if market == "OU":
+        return sel.replace("over", "Over").replace("under", "Under")
     return MARKET_LABEL.get(market, {}).get(sel) or sel.title()
 
 
@@ -49,7 +51,8 @@ def build(con):
                  s["n_channels"], s["n_proven"], s["n_sites"], s["weighted"], s["avg_odds"]] for s in by_sel[:100]]
     proven_rows = [r for r in sel_rows if r[4] > 0][:40]
     game_h = ["Kickoff (UTC)", "Match", "League", "Sources picking it", "Most common pick"]
-    game_rows = [[g["kickoff"][5:16].replace("T", " "), g["match"], g["league"], g["n_sources"], g["top_pick"]]
+    game_rows = [[g["kickoff"][5:16].replace("T", " "), g["match"], g["league"], g["n_sources"],
+                  label(*g["top_pick"]) if g["top_pick"] else "–"]
                  for g in by_game[:60]]
     board_h = ["Source", "Type", "Settled picks", "Hit rate", "Hit rate floor*", "ROI", "Proven", "Weight"]
     board_rows = [[b["source"], b["source_type"], b["settled"], f"{b['hit_rate']:.0%}", f"{b['hit_rate_floor']:.0%}",

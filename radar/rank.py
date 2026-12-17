@@ -44,11 +44,13 @@ def wilson_lower(wins: int, n: int, z: float = 1.64) -> float:
 
 
 def leaderboard(con) -> list[dict]:
-    """Only picks posted BEFORE kickoff count — results edited in later are ignored."""
+    """Only picks this tool captured BEFORE kickoff count. Old history read on a first visit is
+    ignored, because a channel may already have deleted its losers by then."""
     rows = con.execute("""
         SELECT p.source_type, p.source, p.result, p.odds
         FROM picks p JOIN fixtures f ON f.fixture_id=p.fixture_id
-        WHERE p.result IN ('win','loss') AND p.posted_at <> '' AND p.posted_at < f.kickoff""").fetchall()
+        WHERE p.result IN ('win','loss') AND p.posted_at <> '' AND p.posted_at < f.kickoff
+          AND replace(replace(p.captured_at,' ','T'),'Z','') < replace(f.kickoff,'Z','')""").fetchall()
     stats: dict[tuple, dict] = {}
     for r in rows:
         s = stats.setdefault((r["source_type"], r["source"]), {"n": 0, "wins": 0, "staked": 0, "profit": 0.0})
@@ -116,7 +118,7 @@ def consensus(con, hours_ahead: int = 48) -> tuple[list[dict], list[dict]]:
     for s in by_sel:
         g = game[s["fixture_id"]]
         if g["top_pick"] is None:
-            g["top_pick"] = f"{s['market']} {s['selection']}"
+            g["top_pick"] = (s["market"], s["selection"])
     by_game = sorted(({**g, "n_sources": len(g["sources"])} for g in game.values()),
                      key=lambda g: g["n_sources"], reverse=True)
     return by_sel, by_game

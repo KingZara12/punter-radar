@@ -3,6 +3,7 @@ it finds the two cells naming a real fixture's teams, then reads the pick from t
 of the row. Add a site-specific parser to ADAPTERS if a site needs one.
 """
 import csv
+import re
 from bs4 import BeautifulSoup
 from rapidfuzz import process, fuzz
 from . import http
@@ -64,14 +65,32 @@ def scrape_generic(html: str, lookup: TeamLookup, index: FixtureIndex) -> list[d
             fx = homes[next(iter(common))] if common else None
         if not fx or fx["fixture_id"] in seen:
             continue
-        rest = row_text
-        for name in (fx["home"], fx["away"]):
-            rest = rest.replace(name, " ")
-        mk = parse_market(rest, fx["home"], fx["away"])
+        mk = _site_market(cells, row_text, fx)
         if mk:
             seen.add(fx["fixture_id"])
-            picks.append({"fixture_id": fx["fixture_id"], "market": mk[0], "selection": mk[1], "odds": parse_odds(rest)})
+            picks.append({"fixture_id": fx["fixture_id"], "market": mk[0], "selection": mk[1], "odds": parse_odds(row_text)})
     return picks
+
+
+BARE_PICK = {"1": ("1X2", "home"), "X": ("1X2", "draw"), "2": ("1X2", "away"),
+             "1X": ("DC", "1X"), "X2": ("DC", "X2")}
+WORDY = re.compile(r"over|under|btts|gg|ng|both|goal|draw|home|away|win|dnb|plus|moins|m[aá]s|menos|[uü]st|alt", re.I)
+
+
+def _site_market(cells, row_text, fx):
+    """Sites put numbers everywhere (times, %, scores, odds), so bare digits are risky.
+    1) a worded market anywhere in the row ("Over 2.5", "BTTS Yes"), else
+    2) exactly one cell that is just 1 / X / 2 / 1X / X2. ("12" is skipped: it's usually a percentage.)"""
+    rest = row_text
+    for name in (fx["home"], fx["away"]):
+        rest = rest.replace(name, " ")
+    for c in cells:
+        if WORDY.search(c):
+            mk = parse_market(c, fx["home"], fx["away"])
+            if mk and mk[0] != "1X2" or (mk and WORDY.search(c)):
+                return mk
+    bare = [BARE_PICK[c.strip().upper()] for c in cells if c.strip().upper() in BARE_PICK]
+    return bare[0] if len(set(bare)) == 1 else None
 
 
 ADAPTERS = {}  # e.g. {"Forebet": scrape_forebet} for sites where the generic reader misreads
