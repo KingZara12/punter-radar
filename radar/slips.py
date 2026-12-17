@@ -7,6 +7,7 @@ Slips (each leg is one match; a match never appears twice in a slip):
   proven     picks backed by tipsters with a verified record (empty for the first weeks)
   banker     strongest agreement, short odds (<= 1.60), up to 4 legs
   most       the most-picked selections overall, up to 6 legs
+  all        every game picked by 2+ sources, with its most-agreed pick (up to 40 legs)
   value      solid agreement at bigger odds (1.60 – 2.60), up to 4 legs
 """
 import json
@@ -37,6 +38,8 @@ SLIP_RULES = [
     ("banker", "Bankers (short odds, strongest agreement)",
      lambda s: s["odds"] and s["odds"] <= 1.60 and s["n_sources"] >= 2, lambda s: (-s["weighted"], s["odds"]), 4),
     ("most", "Most picked", lambda s: s["n_sources"] >= 2, lambda s: (-s["n_sources"], -s["weighted"]), 6),
+    ("all", "All of today's picks (the top pick for every game picked by 2+ sources)",
+     lambda s: s["n_sources"] >= 2, lambda s: (-s["n_sources"], -s["weighted"]), 40),
     ("value", "Value (bigger odds, solid agreement)",
      lambda s: s["odds"] and 1.60 < s["odds"] <= 2.60 and s["n_sources"] >= 2, lambda s: (-s["weighted"], -s["odds"]), 4),
 ]
