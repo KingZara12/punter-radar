@@ -3,14 +3,30 @@ import csv
 import html
 import os
 from .config import DOCS_DIR
-from .rank import consensus, leaderboard, shared_codes
-from .slips import latest as latest_slips
+from .rank import consensus, leaderboard, shared_codes, recent_results
+from .slips import latest as latest_slips, leg_result, slip_result, history, record
 from .timeutil import iso
 
 MARKET_LABEL = {"1X2": {"home": "Home win", "away": "Away win", "draw": "Draw"},
                 "DC": {"1X": "Home or draw (1X)", "X2": "Away or draw (X2)", "12": "Either team wins (12)"},
                 "DNB": {"home": "Home DNB", "away": "Away DNB"},
                 "BTTS": {"yes": "Both teams score", "no": "Not both score"}}
+
+
+ICON = {"win": "✅", "loss": "❌", "void": "↩️", "pending": "⏳"}
+STATUS = {"won": "✅ WON", "lost": "❌ LOST", "void": "↩️ VOID", "pending": "⏳ IN PLAY / UPCOMING"}
+
+
+def _why(leg) -> str:
+    """Collapsible 'why this pick' list: each source and the exact line it posted."""
+    ev = leg.get("evidence") or []
+    if not ev:
+        return ""
+    items = "".join(
+        f"<li><a href='{_t(e['link'])}'>{_t(e['source'])}</a>"
+        f"{' (website)' if e['type'] == 'site' else ''}{': <i>' + _t(e['line']) + '</i>' if e['line'] else ''}</li>"
+        for e in ev)
+    return f"<details><summary class='meta'>Why this pick?</summary><ul class='why'>{items}</ul></details>"
 
 
 def label(market, sel):
@@ -63,18 +79,53 @@ def build(con):
     code_rows = [[c["bookie"], c["code"], c["channels"], "yes" if c["decoded"] == 1 else "no – open the post",
                   f"https://t.me/{c['first_post']}"] for c in codes]
 
-    slip_html = ""
+    slip_html, small_html = "", ""
+    from .slips import SMALL
     for sl in latest_slips(con):
-        legs = "".join(f"<li>{_t(l['match'])} – <b>{_t(label(l['market'], l['selection']))}</b> "
-                       f"@ {_t(l['odds'])} <span class='meta'>({l['sources']} sources"
-                       f"{', ' + str(l['proven']) + ' proven' if l['proven'] else ''})</span></li>" for l in sl["legs"])
+        sl["legs"] = [leg_result(con, l) for l in sl["legs"]]
+        status = slip_result(sl["legs"])
+        legs = "".join(f"<li>{ICON[l['result']]} {_t(l['match'])} – <b>{_t(label(l['market'], l['selection']))}</b> "
+                       f"@ {_t(l['odds'])} <span class='meta'>({_t(l['score']) if l['score'] else l['kickoff'][11:16] + ' UTC'}"
+                       f" · {l.get('tipsters', l['sources'])} tipsters"
+                       f"{', ' + str(l['sites']) + ' sites' if l.get('sites') else ''}"
+                       f"{', ' + str(l['proven']) + ' proven' if l['proven'] else ''})</span>{_why(l)}</li>"
+                       for l in sl["legs"])
         if sl["code"]:
             head = (f"<div class='code'>{_t(sl['code'])}</div><a href='https://www.sportybet.com/?shareCode="
                     f"{_t(sl['code'])}&c=ng'>Open in SportyBet</a>")
         else:
             head = f"<div class='meta'>No code: {_t(sl['note'])}. Add these games by hand.</div>"
-        slip_html += (f"<div class='card slip'><div class='meta'>{_t(sl['title'])} · total odds {_t(sl['total_odds'])}"
-                      f" · {len(sl['legs'])} games</div>{head}<ul>{legs}</ul></div>")
+        card = (f"<div class='card slip {status}{' small' if sl['slip'] in SMALL else ''}'><div class='meta'>{STATUS[status]} · {_t(sl['title'])} · total odds {_t(sl['total_odds'])}"
+                      f" · {len(sl['legs'])} game{'s' if len(sl['legs']) != 1 else ''}</div>{head}<ul>{legs}</ul></div>")
+        if sl["slip"] in SMALL:
+            small_html += card
+        else:
+            slip_html += card
+
+    hist = history(con)
+    rec_h = ["Slip type", "Days settled", "Won", "Lost", "Win rate", "Games won", "₦1,000 on each →"]
+    rec_rows = [[r["title"].split(" (")[0], r["played"], r["won"], r["lost"],
+                 f"{r['won'] / r['played']:.0%}" if r["played"] else "–",
+                 f"{r['legs_won']}/{r['legs']}" if r["legs"] else "–",
+                 f"{'+' if r['profit'] >= 0 else '−'}₦{abs(r['profit']):,.0f}" if r["played"] else "–"]
+                for r in record(hist)]
+    hist_h = ["Day", "Slip", "Code", "Total odds", "Games won", "Result"]
+    hist_rows = [[h["day"], h["title"].split(" (")[0], h["code"] or "–", h["total_odds"],
+                  f"{h['legs_won']}/{len(h['legs'])}", STATUS[h["result"]]] for h in hist]
+    res_h = ["Kickoff (UTC)", "Match", "Score", "Pick", "Sources", "Result"]
+    res_rows = [[r["kickoff"][5:16].replace("T", " "), f"{r['home']} vs {r['away']}", f"{r['hg']}-{r['ag']}",
+                 label(r["market"], r["selection"]), r["n"], ICON.get(r["result"], "") + " " + r["result"]]
+                for r in recent_results(con)]
+    from .slips import evidence
+    audit_h = ["Kickoff (UTC)", "Match", "Pick", "Source", "Type", "What they posted", "Link"]
+    audit_rows = []
+    for s in by_sel[:150]:
+        for e in evidence(con, s["fixture_id"], s["market"], s["selection"], limit=20):
+            audit_rows.append([s["kickoff"][5:16].replace("T", " "), s["match"], label(s["market"], s["selection"]),
+                               e["source"], e["type"], e["line"], e["link"]])
+    _csv("pick_audit.csv", audit_h, audit_rows)
+    _csv("slip_history.csv", hist_h, hist_rows)
+    _csv("recent_results.csv", res_h, res_rows)
 
     _csv("most_picked_selections.csv", sel_h, sel_rows)
     _csv("most_picked_games.csv", game_h, game_rows)
@@ -89,6 +140,8 @@ main{{max-width:1100px;margin:auto;padding:16px}} h1{{margin:.2em 0}} h2{{margin
 .meta{{color:#5b6270;font-size:13px}} .cards{{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}}
 .card{{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:10px 14px}}
 .card b{{display:block;font-size:22px}} .slip{{min-width:260px;flex:1}} .slip ul{{padding-left:18px;margin:6px 0 0}}
+.why{{font-size:12px;color:#3d4350;margin:4px 0}} details summary{{cursor:pointer}}
+.small{{border:2px solid #2f6fdf;background:#f3f7ff}} .won{{border-color:#2e9e5b}} .lost{{border-color:#d64545}}
 .code{{font:700 26px ui-monospace,monospace;letter-spacing:2px;margin:4px 0}} .meta{{color:#5b6270;font-size:13px}} .scroll{{overflow-x:auto}}
 table{{border-collapse:collapse;width:100%;background:#fff;font-size:14px}}
 th,td{{padding:7px 9px;border-bottom:1px solid #eceef1;text-align:left;white-space:nowrap}}
@@ -101,10 +154,23 @@ th{{background:#fafbfc;position:sticky;top:0}} .note{{font-size:13px;color:#5b62
 <div class="card"><b>{ch.get('scam_risk', 0)}</b>flagged "fixed match" sellers (excluded)</div>
 <div class="card"><b>{sum(1 for b in board if b['proven'])}</b>proven sources</div>
 </div>
-<h2>Today's SportyBet codes</h2>
-<p class="note">Built automatically from the picks below. A code is only a betslip, so load it in the SportyBet app,
-check the games and odds, and decide yourself. Odds can move after the code is made.</p>
+<h2>⭐ Small slips: singles, double, treble</h2>
+<p class="note">Fewer games, so one upset doesn't sink everything. Singles are the 3 strongest picks, each on its own code;
+the double and treble combine the strongest 2 and 3.</p>
+<div class="cards">{small_html or '<p class="note">No small slips this run.</p>'}</div>
+<h2>Today's SportyBet codes (bigger slips)</h2>
+<p class="note">Built automatically from the picks below. Every game needs 2+ tipster channels behind it (or 1 tipster
+plus 2+ prediction websites); websites alone never put a game in a slip. Slips marked <b>unverified</b> have no tipster with a proven record behind
+them yet, so treat them as "what tipsters are saying", not as tips to trust. A code is only a betslip: check the games
+and odds in SportyBet and decide yourself.</p>
 <div class="cards">{slip_html or '<p class="note">No slips this run.</p>'}</div>
+<h2>Slip track record (last 14 days)</h2>
+<p class="note">How each slip type has done. "₦1,000 on each" is what you'd be up or down if you had staked ₦1,000 on every settled slip of that type.</p>
+{_table(rec_h, rec_rows) if rec_rows else '<p class="note">No settled slips yet: check back tomorrow.</p>'}
+{_table(hist_h, hist_rows) if hist_rows else ''}
+<h2>Results: most-picked games (last 2 days)</h2>
+<p class="note">Finished games, the pick, how many sources made it, and whether it won.</p>
+{_table(res_h, res_rows) if res_rows else '<p class="note">No finished games yet.</p>'}
 <h2>Picked by proven tipsters</h2>
 <p class="note">Only picks backed by at least one source with {''}30+ settled picks and a good record. Empty for the first few weeks while records build up.</p>
 {_table(sel_h, proven_rows) if proven_rows else '<p class="note">Not enough settled history yet.</p>'}
@@ -122,7 +188,9 @@ Games the tipster also typed out in the same post are always counted.</p>
 *Hit rate floor is a cautious estimate that punishes small samples. ROI shown only where odds were posted on 10+ picks.</p>
 {_table(board_h, board_rows)}
 <p class="note">Downloads: <a href="most_picked_selections.csv">selections</a> · <a href="most_picked_games.csv">games</a> ·
-<a href="tipster_leaderboard.csv">leaderboard</a> · <a href="shared_codes.csv">codes</a></p>
+<a href="tipster_leaderboard.csv">leaderboard</a> · <a href="shared_codes.csv">codes</a> ·
+<a href="slip_history.csv">slip history</a> · <a href="recent_results.csv">results</a> ·
+<a href="pick_audit.csv">pick audit (every pick + the line it came from)</a></p>
 <p class="note">Consensus often means short odds, not value. Bet only what you can afford to lose.</p>
 </main></body></html>"""
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:

@@ -53,9 +53,26 @@ def team_score(a: str, b: str) -> float:
 
 
 # ---------- market parsing (multilingual) ----------
-OVER = r"(?:over|ov|o|plus\s+de|\+|m[aá]s\s+de|mais\s+de|pi[uù]\s+di|[uü]ber|[uü]st|больше|тб|بیشتر|أكثر)"
+OVER = r"(?:over|ov|o|plus\s+de|m[aá]s\s+de|mais\s+de|pi[uù]\s+di|[uü]ber|[uü]st|больше|тб|بیشتر|أكثر)"
 UNDER = r"(?:under|un|u|moins\s+de|menos\s+de|meno\s+di|unter|alt|меньше|тм|کمتر|أقل)"
 LINE = r"\(?\s*(\d{1,2}(?:[.,]5))\s*\)?"
+
+# Bets the tool must NOT simplify: combos, handicaps, team totals, cards, HT/FT, etc.
+# Reading "Win & Under 5.5" as just "Under 5.5" or "Away team to score" as "Away win" gives false picks.
+SKIP_RE = re.compile(
+    r"&|\band\b|\+\s*\d|-\s*\d+[.,]5\b|handicap|\bah\b|asian|team\s*total|\btt\b|"
+    r"(?<!teams )(?<!teams\s)to\s*score|scorer|clean\s*sheet|to\s*nil|corner|card|booking|penalt|"
+    r"\bhalf\b|halves|\bht\b|\bft\b|\d\s*/\s*\d|[12x]\s*/\s*[12x]|either|exact|correct\s*score|"
+    r"\b(?:over|under)\s*\d+(?![.,]\d)\b|"          # whole-number Asian lines like "Over 2 Goals"
+    r"\bshots?\b|offside|throw|minute|\d+\s*'|1st|2nd|first|second|odd/even|win\s*to",
+    re.I)
+def _skip(text: str) -> bool:
+    t = re.sub(r"\b\d+\s*[-:]\s*\d+\b", " ", EMOJI.sub(" ", text))      # predicted scores like 2-0
+    t = re.sub(r"\(?\b0\s*(?:\.0\s*)?handicap\)?|\(?\bah\s*0\)?", " ", t, flags=re.I)   # "0 handicap" = DNB
+    return bool(SKIP_RE.search(t))
+
+
+DNB_RE = re.compile(r"draw\s*no\s*bet|\bdnb\b", re.I)
 
 MARKET_RULES = [
     (re.compile(rf"(?<![a-z]){OVER}\s*{LINE}", re.I), lambda m: ("OU", f"over {m.group(1).replace(',', '.')}")),
@@ -101,7 +118,30 @@ def _clean_left(s: str) -> str:
 def parse_market(text: str, home: str = "", away: str = "", written: dict | None = None):
     """Return (market, selection) or None. Team names written as the pick count too.
     `written` = {"home": "Man Utd", "away": "Spurs"}: how the tipster spelled the teams."""
-    t = EMOJI.sub(" ", text)
+    t = re.sub(r"\b\d+\s*[-:]\s*\d+\b", " ", EMOJI.sub(" ", text))   # drop predicted scores like 0-2
+    if _skip(t):
+        return None
+    m0 = re.search(r"\b(?:F|H|AH)\s*([12])\s*\(\s*0(?:[.,]0)?\s*\)", t, re.I)
+    if m0:
+        return ("DNB", "home" if m0.group(1) == "1" else "away")
+    if re.search(r"\b(?:or|oder|ou|o|ili|или)\b", t, re.I) and re.search(r"\b(?:x|draw|nul|empate|pareggio|ничья)\b", t, re.I):
+        low_t = norm_team(t)
+        for side, team in [("home", home), ("away", away)] + list((written or {}).items()):
+            nt = norm_team(team)
+            if nt and len(nt) >= 3 and (nt in low_t or fuzz.partial_ratio(nt, low_t) >= 90):
+                return ("DC", "1X" if side == "home" else "X2")
+        m1 = re.search(r"\b(1x|x2)\b", t, re.I)
+        return ("DC", m1.group(1).upper()) if m1 else None
+    if DNB_RE.search(t):
+        if re.search(r"\b(home|1)\b", t, re.I):
+            return ("DNB", "home")
+        if re.search(r"\b(away|2)\b", t, re.I):
+            return ("DNB", "away")
+        for side, team in [("home", home), ("away", away)] + list((written or {}).items()):
+            nt = norm_team(team)
+            if nt and len(nt) >= 3 and (nt in norm_team(t) or fuzz.partial_ratio(nt, norm_team(t)) >= 90):
+                return ("DNB", side)
+        return None
     for rx, build in MARKET_RULES:
         m = rx.search(t)
         if m:
@@ -224,14 +264,25 @@ def extract_picks(text: str, index: FixtureIndex, posted_at: str | None = None) 
                 tail = " ".join(b_tokens[k:])
                 break
         # market on the same line, else the next 1–2 lines that aren't another fixture
-        candidates = [rest, tail]
-        for nxt in lines[i + 1:i + 3]:
-            if split_teams(nxt):
-                break
-            candidates.append(nxt)
+        candidates = [f"{tail} {rest}".strip(), rest, tail]
+        if _skip(f"{rest} {tail}"):          # the line's own market is one we can't settle simply
+            continue
+        same_line = re.sub(r"\b\d+\s*[-:]\s*\d+\b|@?\s*\d+[.,]\d+|[\W_]+", " ", f"{rest} {tail}").strip()
+        if not same_line:                    # e.g. "Napoli v Lazio" then "👉 GG" on the next line
+            for nxt in lines[i + 1:i + 3]:
+                if split_teams(nxt):
+                    break
+                # only accept a following line that clearly states a pick ("👉 GG", "Tip: Over 2.5")
+                if re.search(r"over|under|btts|\bgg\b|\bng\b|both|goal|draw|home|away|win|dnb|\b1x\b|\bx2\b|"
+                             r"\btip\b|pick|prono|prediction|palpite|apuesta|tahmin|прогноз|plus|moins|m[aá]s|menos|"
+                             r"[uü]st|\balt\b|kg\s*var", nxt, re.I):
+                    candidates.append(nxt)
         market = odds = None
+        written = {"away": a, "home": b} if swapped else {"home": a, "away": b}
         for c in candidates:
-            written = {"away": a, "home": b} if swapped else {"home": a, "away": b}
+            if _skip(c):
+                market = None
+                break
             market = market or parse_market(c, fx["home"], fx["away"], written)
             odds = odds or parse_odds(c)
             if market:

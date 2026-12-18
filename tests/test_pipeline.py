@@ -188,6 +188,8 @@ def test_slips_build(monkeypatch):
     made = slips.build(con, min_lead_minutes=0)
     names = {m["slip"]: m for m in made}
     assert names["most"]["code"] and len(names["most"]["legs"]) == 3
+    singles = [names[k]["legs"][0]["match"] for k in ("single1", "single2", "single3")]
+    assert len(set(singles)) == 3 and len(names["double"]["legs"]) == 2 and len(names["treble"]["legs"]) == 3
     assert names["banker"]["legs"][0]["match"] in ("Real Madrid vs Getafe", "Arsenal vs Chelsea")
     assert all(l["odds"] <= 1.60 for l in names["banker"]["legs"])
     assert {s["outcomeId"] for s in sent[0]["selections"]} <= {"1", "12", "74"}
@@ -201,3 +203,74 @@ def test_bet9ja_mapping():
     assert _bet9ja_market("S_1X21_11", "1X2 1UP", "1", "a", "b") == ("1X2", "home")
     assert _bet9ja_market("S_GGNG_GG", "GG/NG", "GG", "a", "b") == ("BTTS", "yes")
     assert _bet9ja_market("S_DC_1X", "Double Chance", "1X", "a", "b") == ("DC", "1X")
+
+
+def test_slip_results(monkeypatch):
+    from radar import slips
+    import json as _j
+    tmp = tempfile.mkdtemp()
+    con = db.connect(os.path.join(tmp, "r.db"))
+    done = dict(FIXTURES[0], home_goals=3, away_goals=1, finished=1)       # Arsenal 3-1 Chelsea
+    lost = dict(FIXTURES[1], home_goals=0, away_goals=0, finished=1)       # Napoli 0-0 Lazio
+    for fx in (done, lost, FIXTURES[2]):
+        con.execute("INSERT INTO fixtures VALUES (:fixture_id,:league,:kickoff,:home,:away,:home_goals,:away_goals,:finished)", fx)
+    con.execute("CREATE TABLE slips (made_at TEXT, slip TEXT, title TEXT, code TEXT, total_odds REAL, legs TEXT, note TEXT)")
+    legA = {"fixture_id": "espn:1", "match": "Arsenal vs Chelsea", "kickoff": KO, "market": "OU", "selection": "over 2.5", "odds": 1.5, "sources": 3, "proven": 0}
+    legB = {"match": "Napoli vs Lazio", "kickoff": KO, "market": "BTTS", "selection": "yes", "odds": 1.7, "sources": 2, "proven": 0}
+    legC = {"fixture_id": "espn:3", "match": "Real Madrid vs Getafe", "kickoff": KO, "market": "1X2", "selection": "home", "odds": 1.3, "sources": 2, "proven": 0}
+    con.execute("INSERT INTO slips VALUES (?,?,?,?,?,?,?)", (iso(NOW), "banker", "Bankers", "AAA", 1.5, _j.dumps([legA]), "ok"))
+    con.execute("INSERT INTO slips VALUES (?,?,?,?,?,?,?)", (iso(NOW), "most", "Most picked", "BBB", 2.55, _j.dumps([legA, legB]), "ok"))
+    con.execute("INSERT INTO slips VALUES (?,?,?,?,?,?,?)", (iso(NOW), "value", "Value", "CCC", 1.3, _j.dumps([legC]), "ok"))
+    con.commit()
+    h = {x["slip"]: x for x in slips.history(con)}
+    assert h["banker"]["result"] == "won" and h["banker"]["legs"][0]["score"] == "3-1"
+    assert h["most"]["result"] == "lost" and h["most"]["legs_won"] == 1          # found by name, no fixture_id
+    assert h["value"]["result"] == "pending"
+    rec = {r["slip"]: r for r in slips.record(list(h.values()))}
+    assert rec["banker"]["profit"] == 500 and rec["most"]["profit"] == -1000
+    report.DOCS_DIR = tmp
+    report.build(con)
+    page = open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
+    assert "Slip track record" in page and "WON" in page and "LOST" in page
+
+
+def test_misreads_fixed():
+    # the real kappara line that was read as "draw"
+    assert picks("17.12.26 23:00 Real Madrid – Getafe 2-0 — Real Madrid Draw No Bet (0 Handicap) @1.46") == \
+        {("espn:3", "DNB", "home")}
+    assert picks("17.12.26 21:00 Arsenal – Chelsea 1-1 — Away Team to Score @1.29") == set()
+    assert picks("Arsenal – Chelsea 3-0 — Arsenal to Win & Under 5.5 Goals — Yes @1.49") == set()
+    assert picks("Arsenal – Chelsea — Chelsea +2.5 Handicap @1.37") == set()
+    assert picks("Arsenal – Chelsea — Chelsea Team Total Over 1.5 Goals @1.37") == set()
+    assert picks("Napoli - Lazio 1/2 & 2/1") == set()
+    assert picks("Arsenal – Chelsea: Yellow Cards Over 4.5\\nReal Madrid vs Getafe: 1") == {("espn:3", "1X2", "home")}
+    assert picks("Arsenal – Chelsea 1-1 — Both Teams to Score — Yes @1.47") == {("espn:1", "BTTS", "yes")}
+    assert picks("Arsenal – Chelsea 1-2 — Under 3.5 Goals 1.34") == {("espn:1", "OU", "under 3.5")}
+
+
+def test_misreads_fixed_2():
+    assert picks("21:00 Uhr Arsenal vs Chelsea Pick: Arsenal oder X @ 1,95") == {("espn:1", "DC", "1X")}
+    assert picks("10.12.26 Napoli – Lazio 2-0 — 1X (Napoli or Draw) 1.39") == {("espn:2", "DC", "1X")}
+    assert picks("16.12.26 23:00 Real Madrid - Getafe 1-3 Win and Under 5.5 Goals — Getafe: Yes 1.38") == set()
+    assert picks("16.12.26 23:00 Real Madrid - Getafe 0-2 F2(0) 1.40") == {("espn:3", "DNB", "away")}
+    assert picks("🏆 Conference League Arsenal - Chelsea\\n🏆\\nOverall odds\\nx\\n1") == set()
+
+
+def test_asian_whole_lines_skipped():
+    assert picks("16.12.26 22:30 Arsenal - Chelsea 2-1 Over 2 Goals 1.44") == set()
+    assert picks("Arsenal - Chelsea | Over 2.5 | 1.6") == {("espn:1", "OU", "over 2.5")}
+
+
+def test_evidence_shows_source_line():
+    from radar import slips
+    tmp = tempfile.mkdtemp()
+    con = db.connect(os.path.join(tmp, "e.db"))
+    for fx in FIXTURES:
+        con.execute("INSERT INTO fixtures VALUES (:fixture_id,:league,:kickoff,:home,:away,:home_goals,:away_goals,:finished)", fx)
+    text = "Today's tips\nArsenal vs Chelsea - Over 2.5 @1.65\nNapoli v Lazio - GG"
+    con.execute("INSERT INTO posts(channel,post_id,posted_at,text) VALUES ('tipsterx', 77, ?, ?)", (iso(NOW), text))
+    for pk in extract_picks(text, IDX, iso(NOW)):
+        con.execute("INSERT INTO picks(source_type,source,ref,fixture_id,market,selection,odds,posted_at) VALUES ('telegram','tipsterx','77',?,?,?,?,?)",
+                    (pk["fixture_id"], pk["market"], pk["selection"], pk["odds"], iso(NOW)))
+    ev = slips.evidence(con, "espn:1", "OU", "over 2.5")
+    assert ev[0]["line"].startswith("Arsenal vs Chelsea - Over 2.5") and ev[0]["link"] == "https://t.me/tipsterx/77"

@@ -1,6 +1,7 @@
 """Daily crawl: read known channels, store new posts, extract picks/codes, discover new channels."""
 import csv
 import re
+from datetime import datetime, timedelta, timezone
 from . import telegram, codes, http
 from .config import (SEEDS_CSV, BETTING_KEYWORDS, SCAM_KEYWORDS, OFFTOPIC_KEYWORDS,
                      MAX_NEW_CHANNELS_PER_RUN, PAGES_PER_CHANNEL)
@@ -136,3 +137,24 @@ def run(con, fixtures: list[dict]):
     con.commit()
     print(f"Discovered {added} new candidate channels via links/forwards")
     print(f"Decoded {decode_codes(con, index)} legs from booking codes")
+    print(f"Re-read recent posts with the current reader: {reparse_recent(con, index)} picks")
+
+
+def reparse_recent(con, index: FixtureIndex, days: int = 7) -> int:
+    """Re-read recent posts with the current reader, so reader fixes also correct recent picks.
+    Keeps each pick's original capture time, so the 'seen before kickoff' rule still holds."""
+    since = iso(datetime.now(timezone.utc) - timedelta(days=days))
+    posts = con.execute("""SELECT p.channel, p.post_id, p.posted_at, p.text, p.captured_at FROM posts p
+                           JOIN channels c ON c.username=p.channel
+                           WHERE c.status='active' AND p.posted_at >= ?""", (since,)).fetchall()
+    n = 0
+    for p in posts:
+        con.execute("DELETE FROM picks WHERE source_type='telegram' AND source=? AND ref=?",
+                    (p["channel"], str(p["post_id"])))
+        for pk in extract_picks(p["text"], index, p["posted_at"]):
+            n += con.execute("""INSERT OR IGNORE INTO picks(source_type,source,ref,fixture_id,market,selection,odds,
+                                posted_at,captured_at) VALUES ('telegram',?,?,?,?,?,?,?,?)""",
+                             (p["channel"], str(p["post_id"]), pk["fixture_id"], pk["market"], pk["selection"],
+                              pk["odds"], p["posted_at"], p["captured_at"])).rowcount
+    con.commit()
+    return n
