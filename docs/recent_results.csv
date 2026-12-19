@@ -1,0 +1,61 @@
+Kickoff (UTC),Match,Score,Pick,Sources,Result
+12-17 20:45,Benfica vs Tondela,3-1,Home win,5,✅ win
+12-17 20:00,Kauno Zalgiris vs SC Freiburg,0-3,Away win,5,✅ win
+12-17 20:00,FC Midtjylland vs Hajduk Split,0-0,Home win,5,❌ loss
+12-17 20:00,Braga vs Egnatia,4-2,Home win,4,✅ win
+12-17 20:00,CSKA Sofia vs FC Thun,4-1,Home win,3,✅ win
+12-17 20:00,Jablonec vs Iberia 1999,1-0,Home win,3,✅ win
+12-17 20:00,FC Nordsjælland vs KuPS Kuopio,5-1,Home win,3,✅ win
+12-17 19:00,Uniao Leiria vs FC Porto,0-2,Away win,3,✅ win
+12-18 20:00,West Bromwich Albion vs Sheffield United,2-0,Under 2.5,2,✅ win
+12-18 19:45,Antwerp vs OH Leuven,1-0,Over 2.5,2,❌ loss
+12-18 17:30,Frosinone vs Lazio,2-6,Either team wins (12),2,✅ win
+12-17 20:45,Benfica vs Tondela,3-1,Either team wins (12),2,✅ win
+12-17 20:00,Braga vs Egnatia,4-2,Either team wins (12),2,✅ win
+12-17 20:00,Panathinaikos vs Brighton & Hove Albion,1-1,Both teams score,2,✅ win
+12-17 20:00,Pafos vs Heart of Midlothian,0-2,Away win,2,✅ win
+12-17 20:00,KAA Gent vs SK Brann,2-0,Both teams score,2,❌ loss
+12-17 20:00,Borac Banja Luka vs Riga FC,0-6,Home win,2,❌ loss
+12-17 20:00,FC Twente vs Kairat Almaty,1-0,Home win,2,✅ win
+12-17 20:00,Atalanta vs Mjällby AIF,4-0,Home win,2,✅ win
+12-17 20:00,AS Monaco vs Lincoln Red Imps,6-0,Home win,2,✅ win
+12-17 20:00,Ajax Amsterdam vs Getafe,1-2,Home win,2,❌ loss
+12-17 20:00,Fleetwood Town vs Everton,0-4,Either team wins (12),2,✅ win
+12-17 20:00,Real Ávila vs Real Madrid,1-3,Away win,2,✅ win
+12-17 18:00,Cádiz vs Sporting Gijón,2-4,Either team wins (12),2,✅ win
+12-18 20:00,West Bromwich Albion vs Sheffield United,2-0,Both teams score,1,❌ loss
+12-18 20:00,West Bromwich Albion vs Sheffield United,2-0,Away or draw (X2),1,❌ loss
+12-18 20:00,West Bromwich Albion vs Sheffield United,2-0,Over 1.5,1,✅ win
+12-18 19:45,Lecce vs Internazionale,1-5,Either team wins (12),1,✅ win
+12-18 19:45,Antwerp vs OH Leuven,1-0,Both teams score,1,❌ loss
+12-18 19:45,Bayonne vs Angers,3-0,Away win,1,❌ loss
+12-18 19:30,Bayern Munich vs Werder Bremen,2-0,Home win,1,✅ win
+12-18 19:30,Bayern Munich vs Werder Bremen,2-0,Either team wins (12),1,✅ win
+12-18 19:30,Bayern Munich vs Werder Bremen,2-0,Over 1.5,1,✅ win
+12-18 19:00,Helmond Sport vs Jong AZ,1-0,Over 2.5,1,❌ loss
+12-18 19:00,Telstar vs Willem II,2-0,Home win,1,✅ win
+12-18 19:00,Esperance Sportive de Tunis vs Petro de Luanda,4-3,Home win,1,✅ win
+12-18 19:00,Esperance Sportive de Tunis vs Petro de Luanda,4-3,Either team wins (12),1,✅ win
+12-18 17:30,Frosinone vs Lazio,2-6,Away win,1,✅ win
+12-18 17:00,Nimes vs AS Cannes,1-1,Both teams score,1,✅ win
+12-18 17:00,Nice vs Toulouse,3-1,Both teams score,1,✅ win
+12-18 17:00,Nice vs Toulouse,3-1,Over 1.5,1,✅ win
+12-18 08:40,Sydney FC vs Perth Glory FC,2-1,Away win,1,❌ loss
+12-17 21:00,Xelajú MC vs Municipal,2-1,Home win,1,✅ win
+12-17 20:45,Benfica vs Tondela,3-1,Both teams score,1,✅ win
+12-17 20:45,Benfica vs Tondela,3-1,Over 2.5,1,✅ win
+12-17 20:00,Crewe Alexandra vs Salford City,1-1,Away win,1,❌ loss
+12-17 20:00,Crewe Alexandra vs Salford City,1-1,Both teams score,1,✅ win
+12-17 20:00,Crewe Alexandra vs Salford City,1-1,Either team wins (12),1,❌ loss
+12-17 20:00,Braga vs Egnatia,4-2,Both teams score,1,✅ win
+12-17 20:00,Braga vs Egnatia,4-2,Over 1.5,1,✅ win
+12-17 20:00,CSKA Sofia vs FC Thun,4-1,Both teams score,1,✅ win
+12-17 20:00,CSKA Sofia vs FC Thun,4-1,Either team wins (12),1,✅ win
+12-17 20:00,CSKA Sofia vs FC Thun,4-1,Under 3.5,1,❌ loss
+12-17 20:00,Panathinaikos vs Brighton & Hove Albion,1-1,Away win,1,❌ loss
+12-17 20:00,Panathinaikos vs Brighton & Hove Albion,1-1,Either team wins (12),1,❌ loss
+12-17 20:00,Panathinaikos vs Brighton & Hove Albion,1-1,Away or draw (X2),1,✅ win
+12-17 20:00,Panathinaikos vs Brighton & Hove Albion,1-1,Over 1.5,1,✅ win
+12-17 20:00,Pafos vs Heart of Midlothian,0-2,Either team wins (12),1,✅ win
+12-17 20:00,Pafos vs Heart of Midlothian,0-2,Home or draw (1X),1,❌ loss
+12-17 20:00,Pafos vs Heart of Midlothian,0-2,Under 3.5,1,✅ win
