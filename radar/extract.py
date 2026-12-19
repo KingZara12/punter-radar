@@ -273,7 +273,7 @@ def extract_picks(text: str, index: FixtureIndex, posted_at: str | None = None) 
                 if split_teams(nxt):
                     break
                 # only accept a following line that clearly states a pick ("👉 GG", "Tip: Over 2.5")
-                if re.search(r"over|under|btts|\bgg\b|\bng\b|both|goal|draw|home|away|win|dnb|\b1x\b|\bx2\b|"
+                if re.search(r"over|under|btts|\bgg\b|\bng\b|both|goal|draw|home|away|win|dnb|\b1x\b|\bx2\b|result|1x2|"
                              r"\btip\b|pick|prono|prediction|palpite|apuesta|tahmin|прогноз|plus|moins|m[aá]s|menos|"
                              r"[uü]st|\balt\b|kg\s*var", nxt, re.I):
                     candidates.append(nxt)

@@ -81,12 +81,19 @@ def build(con):
 
     slip_html, small_html = "", ""
     from .slips import SMALL
-    for sl in latest_slips(con):
+    slips_now = latest_slips(con)
+    made = slips_now[0]["made_at"] if slips_now else ""
+    stale = bool(made) and made[:10] != iso()[:10]
+    made_note = (f"<p class='note'><b>⚠️ No new slips yet today.</b> These are from the last run that had enough "
+                 f"tipster picks ({made[:16].replace('T', ' ')} UTC). Tipsters mostly post in the morning, so the "
+                 f"6:17am and 12:47pm runs usually make the day's slips.</p>") if stale else (
+                 f"<p class='note'>Made {made[:16].replace('T', ' ')} UTC.</p>" if made else "")
+    for sl in slips_now:
         sl["legs"] = [leg_result(con, l) for l in sl["legs"]]
         status = slip_result(sl["legs"])
         legs = "".join(f"<li>{ICON[l['result']]} {_t(l['match'])} – <b>{_t(label(l['market'], l['selection']))}</b> "
                        f"@ {_t(l['odds'])} <span class='meta'>({_t(l['score']) if l['score'] else l['kickoff'][11:16] + ' UTC'}"
-                       f" · {l.get('tipsters', l['sources'])} tipsters"
+                       f" · {str(l['tipsters']) + ' tipsters' if 'tipsters' in l else str(l['sources']) + ' sources'}"
                        f"{', ' + str(l['sites']) + ' sites' if l.get('sites') else ''}"
                        f"{', ' + str(l['proven']) + ' proven' if l['proven'] else ''})</span>{_why(l)}</li>"
                        for l in sl["legs"])
@@ -157,7 +164,8 @@ th{{background:#fafbfc;position:sticky;top:0}} .note{{font-size:13px;color:#5b62
 <h2>⭐ Small slips: singles, double, treble</h2>
 <p class="note">Fewer games, so one upset doesn't sink everything. Singles are the 3 strongest picks, each on its own code;
 the double and treble combine the strongest 2 and 3.</p>
-<div class="cards">{small_html or '<p class="note">No small slips this run.</p>'}</div>
+{made_note}
+<div class="cards">{small_html or '<p class="note">No small slips yet: not enough tipster picks for the next 24 hours.</p>'}</div>
 <h2>Today's SportyBet codes (bigger slips)</h2>
 <p class="note">Built automatically from the picks below. Every game needs 2+ tipster channels behind it (or 1 tipster
 plus 2+ prediction websites); websites alone never put a game in a slip. Slips marked <b>unverified</b> have no tipster with a proven record behind

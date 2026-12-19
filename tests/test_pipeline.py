@@ -274,3 +274,7 @@ def test_evidence_shows_source_line():
                     (pk["fixture_id"], pk["market"], pk["selection"], pk["odds"], iso(NOW)))
     ev = slips.evidence(con, "espn:1", "OU", "over 2.5")
     assert ev[0]["line"].startswith("Arsenal vs Chelsea - Over 2.5") and ev[0]["link"] == "https://t.me/tipsterx/77"
+
+
+def test_fulltime_result_next_line():
+    assert picks("⚽️\nArsenal - Chelsea\n♦️\nFullTimeResult 1") == {("espn:1", "1X2", "home")}
