@@ -131,3 +131,18 @@ def shared_codes(con, days: int = 2) -> list[dict]:
                MIN(channel || '/' || post_id) first_post, MAX(decoded) decoded
         FROM codes WHERE posted_at >= ? GROUP BY bookie, code
         ORDER BY channels DESC, bookie LIMIT 200""", (since,))]
+
+
+def recent_results(con, days: int = 2, limit: int = 60) -> list[dict]:
+    """Finished games from the last `days` days: what sources picked and whether it won."""
+    since = iso(datetime.now(timezone.utc) - timedelta(days=days))
+    rows = con.execute("""
+        SELECT f.fixture_id, f.home, f.away, f.kickoff, f.home_goals hg, f.away_goals ag,
+               p.market, p.selection, p.result, COUNT(DISTINCT p.source_type || p.source) n
+        FROM picks p JOIN fixtures f ON f.fixture_id=p.fixture_id
+        LEFT JOIN channels c ON (p.source_type='telegram' AND c.username=p.source)
+        WHERE f.finished=1 AND f.kickoff >= ? AND p.result IS NOT NULL
+          AND (p.source_type<>'telegram' OR c.status='active')
+        GROUP BY f.fixture_id, p.market, p.selection
+        ORDER BY n DESC, f.kickoff DESC LIMIT ?""", (since, limit)).fetchall()
+    return [dict(r) for r in rows]
