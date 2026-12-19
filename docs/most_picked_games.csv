@@ -1,45 +1,48 @@
 Kickoff (UTC),Match,League,Sources picking it,Most common pick
-12-19 12:30,Brentford vs Newcastle United,all,3,Home or draw (1X)
-12-19 19:45,AS Roma vs Juventus,all,3,Home win
-12-19 13:00,Sevilla vs Racing Santander,all,2,Under 3.5
-12-19 17:00,AC Milan vs Como,all,2,Both teams score
+12-19 19:45,AS Roma vs Juventus,all,5,Home win
+12-19 17:00,AC Milan vs Como,all,4,Both teams score
+12-19 15:00,Manchester City vs Hull City,all,3,Home win
+12-19 16:00,Galatasaray vs Alanyaspor,all,3,Home win
+12-19 17:30,Osasuna vs Villarreal,all,3,Away or draw (X2)
+12-19 20:00,Barcelona vs Real Sociedad,all,3,Home win
+12-19 20:00,FC Utrecht vs Heerenveen,all,3,Both teams score
+12-19 15:00,AFC Bournemouth vs Coventry City,all,2,Both teams score
+12-19 15:00,Leeds United vs Fulham,all,2,Home win
+12-19 17:30,Liverpool vs Tottenham Hotspur,all,2,Home or draw (1X)
+12-19 17:30,RB Leipzig vs Borussia Dortmund,all,2,Over 3.5
 12-19 19:30,VfL Bochum vs 1. FC Magdeburg,all,2,Home win
-12-19 20:00,Barcelona vs Real Sociedad,all,2,Home win
-12-19 20:00,FC Utrecht vs Heerenveen,all,2,Away win
+12-19 20:00,Saint-Pierre Milizac vs Paris Saint-Germain,all,2,Away win
+12-20 14:00,Brighton & Hove Albion vs Ipswich Town,eng.1,2,Home win
 12-21 00:00,Municipal vs Xelajú MC,all,2,Away win
-12-19 12:30,Woking vs Eastleigh,all,1,Home win
-12-19 13:00,CD Sabadell vs Las Palmas,all,1,Home win
-12-19 14:30,Bayer Leverkusen vs Eintracht Frankfurt,all,1,Over 3.5
-12-19 14:30,FC Augsburg vs SC Paderborn 07,all,1,Over 3.5
-12-19 14:30,Mainz vs FC Cologne,all,1,Over 2.5
-12-19 15:00,AFC Bournemouth vs Coventry City,all,1,Both teams score
-12-19 15:00,Manchester City vs Hull City,all,1,Both teams score
+12-19 15:00,Burnley vs Stoke City,all,1,Home or draw (1X)
+12-19 15:00,Middlesbrough vs Portsmouth,all,1,Home win
+12-19 15:00,Norwich City vs Wolverhampton Wanderers,all,1,Away or draw (X2)
 12-19 15:00,Reading vs Leicester City,all,1,Either team wins (12)
 12-19 15:00,Gillingham vs Cheltenham Town,all,1,Home or draw (1X)
 12-19 15:00,Rochdale vs Bristol Rovers,all,1,Home win
 12-19 15:00,Swindon Town vs Tranmere Rovers,all,1,Away or draw (X2)
 12-19 15:00,Livingston vs Dunfermline Athletic,all,1,Home win
+12-19 15:15,Valencia vs Espanyol,all,1,Under 4.5
 12-19 15:30,Excelsior vs AZ Alkmaar,all,1,Over 2.5
-12-19 16:00,Galatasaray vs Alanyaspor,all,1,Either team wins (12)
+12-19 16:00,Zamalek vs Young Africans,all,1,Home or draw (1X)
 12-19 17:00,Chateaubriant vs Brest,all,1,Over 2.5
-12-19 17:30,Osasuna vs Villarreal,all,1,Away or draw (X2)
-12-19 17:30,RB Leipzig vs Borussia Dortmund,all,1,Over 3.5
+12-19 17:00,Lannion vs Le Mans,all,1,Away win
 12-19 17:30,Asteras Tripoli vs PAOK,all,1,Away win
 12-19 17:30,Altrincham vs Boreham Wood,all,1,Home win
 12-19 17:30,Worthing vs Gateshead,all,1,Home win
+12-19 17:45,Fortuna Sittard vs Sparta Rotterdam,all,1,Home or draw (1X)
 12-19 19:00,Maghreb As De Fès vs Horoya,all,1,Home win
 12-19 19:00,AS FAR vs Azam FC,all,1,Home win
 12-19 19:45,Lommel SK vs RAAL La Louvière,all,1,Home win
 12-19 19:45,Royal Charleroi SC vs Racing Genk,all,1,Home win
 12-19 19:45,Tamworth vs Hartlepool United,all,1,Away win
-12-19 20:00,Saint-Pierre Milizac vs Paris Saint-Germain,all,1,Away win
 12-19 20:00,ASA vs Academica Vitória,all,1,Home win
 12-19 20:00,Almería vs Real Valladolid,all,1,Home win
 12-19 20:30,Arouca vs Casa Pia,all,1,Home win
+12-19 23:00,Once Caldas vs América de Cali,all,1,Home win
 12-20 00:00,Club Deportivo Olimpia vs Club Deportivo Marathón,all,1,Home or draw (1X)
 12-20 13:00,Rayo Vallecano vs Málaga,esp.1,1,Home or draw (1X)
 12-20 13:30,Feyenoord Rotterdam vs FC Twente,ned.1,1,Over 2.5
-12-20 14:00,Brighton & Hove Albion vs Ipswich Town,eng.1,1,Under 3.5
 12-20 14:00,Nottingham Forest vs Everton,eng.1,1,Away win
 12-20 14:00,Torino vs Cagliari,ita.1,1,Under 2.5
 12-20 14:00,West Ham United vs Birmingham City,all,1,Away or draw (X2)
@@ -47,3 +50,4 @@ Kickoff (UTC),Match,League,Sources picking it,Most common pick
 12-20 15:30,Panathinaikos vs Iraklis,gre.1,1,Home win
 12-20 17:00,Genoa vs Udinese,ita.1,1,Under 2.5
 12-20 18:30,Schalke 04 vs Borussia Mönchengladbach,ger.1,1,Over 2.5
+12-20 19:00,PSV Eindhoven vs PEC Zwolle,ned.1,1,Home win
