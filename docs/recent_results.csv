@@ -2,8 +2,6 @@ Kickoff (UTC),Match,Score,Pick,Sources,Result
 12-21 18:45,Rio Ave vs Benfica,2-5,Away win,5,✅ win
 12-20 19:00,PSV Eindhoven vs PEC Zwolle,1-0,Home win,4,✅ win
 12-21 20:45,FC Famalicao vs FC Porto,3-4,Away win,3,✅ win
-12-20 15:00,Olympiacos vs Panetolikos,4-0,Home win,3,✅ win
-12-20 14:00,Nottingham Forest vs Everton,2-1,Home win,3,✅ win
 12-21 20:00,Athletic Club vs Real Betis,2-1,Home win,2,✅ win
 12-21 17:00,Trabzonspor vs Kocaelispor,0-1,Home win,2,❌ loss
 12-21 00:00,Municipal vs Xelajú MC,1-1,Away win,2,❌ loss
@@ -11,11 +9,8 @@ Kickoff (UTC),Match,Score,Pick,Sources,Result
 12-20 20:00,Deportivo vs Real Madrid,0-3,Away win,2,✅ win
 12-20 20:00,Lens vs Reipertswiller,2-0,Over 3.5,2,❌ loss
 12-20 19:45,Atalanta vs Napoli,2-2,Over 1.5,2,✅ win
-12-20 16:30,Arsenal vs Manchester United,3-2,Home win,2,✅ win
-12-20 15:30,Panathinaikos vs Iraklis,3-1,Home win,2,✅ win
-12-20 14:00,Sunderland vs Crystal Palace,2-2,Home or draw (1X),2,✅ win
-12-20 14:00,Brighton & Hove Albion vs Ipswich Town,4-0,Home win,2,✅ win
-12-20 14:00,Nottingham Forest vs Everton,2-1,Away win,2,❌ loss
+12-22 14:00,FC GOA vs Mohun Bagan Super Giant,2-1,Over 2.5,1,✅ win
+12-22 11:30,Bengaluru FC vs Punjab FC,0-0,Home win,1,❌ loss
 12-21 20:00,Chelsea vs Aston Villa,0-2,Home win,1,❌ loss
 12-21 20:00,Chelsea vs Aston Villa,0-2,Home or draw (1X),1,❌ loss
 12-21 20:00,Chelsea vs Aston Villa,0-2,Home DNB,1,❌ loss
@@ -34,28 +29,3 @@ Kickoff (UTC),Match,Score,Pick,Sources,Result
 12-20 19:45,Atalanta vs Napoli,2-2,Away or draw (X2),1,✅ win
 12-20 19:45,Atalanta vs Napoli,2-2,Over 2.5,1,✅ win
 12-20 19:45,Atalanta vs Napoli,2-2,Under 3.5,1,❌ loss
-12-20 18:30,Schalke 04 vs Borussia Mönchengladbach,2-1,Away win,1,❌ loss
-12-20 18:30,Schalke 04 vs Borussia Mönchengladbach,2-1,Draw,1,❌ loss
-12-20 18:30,Schalke 04 vs Borussia Mönchengladbach,2-1,Home or draw (1X),1,✅ win
-12-20 18:30,Schalke 04 vs Borussia Mönchengladbach,2-1,Over 2.5,1,✅ win
-12-20 18:15,KVC Westerlo vs KAA Gent,3-2,Away win,1,❌ loss
-12-20 18:15,KVC Westerlo vs KAA Gent,3-2,Both teams score,1,✅ win
-12-20 17:30,Union St.-Gilloise vs Club Brugge,2-2,Home or draw (1X),1,✅ win
-12-20 17:30,Getafe vs Levante,1-0,Home or draw (1X),1,✅ win
-12-20 17:30,Alavés vs Elche,2-0,Home win,1,✅ win
-12-20 17:30,Sporting Gijón vs Leganés,3-0,Home or draw (1X),1,✅ win
-12-20 17:30,Aris vs AEK Athens,0-0,Away or draw (X2),1,✅ win
-12-20 17:00,Genoa vs Udinese,0-2,Home DNB,1,❌ loss
-12-20 17:00,Genoa vs Udinese,0-2,Under 2.5,1,✅ win
-12-20 16:30,Arsenal vs Manchester United,3-2,Over 1.5,1,✅ win
-12-20 16:30,Arsenal vs Manchester United,3-2,Under 3.5,1,❌ loss
-12-20 16:30,1. FC Union Berlin vs TSG Hoffenheim,1-5,Away win,1,✅ win
-12-20 16:30,1. FC Union Berlin vs TSG Hoffenheim,1-5,Away or draw (X2),1,✅ win
-12-20 16:30,Bressuire vs Anglet Genets,2-3,Away win,1,✅ win
-12-20 16:15,Palermo vs Virtus Entella,5-0,Home win,1,✅ win
-12-20 16:00,Besiktas vs Caykur Rizespor,3-0,Home win,1,✅ win
-12-20 16:00,Besiktas vs Caykur Rizespor,3-0,Over 1.5,1,✅ win
-12-20 16:00,Besiktas vs Caykur Rizespor,3-0,Over 2.5,1,✅ win
-12-20 15:30,C.D. Nacional vs Moreirense,1-1,Home or draw (1X),1,✅ win
-12-20 15:30,C.D. Nacional vs Moreirense,1-1,Under 2.5,1,✅ win
-12-20 15:30,Panathinaikos vs Iraklis,3-1,Over 1.5,1,✅ win
