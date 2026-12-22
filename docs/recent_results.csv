@@ -1,7 +1,10 @@
 Kickoff (UTC),Match,Score,Pick,Sources,Result
+12-21 18:45,Rio Ave vs Benfica,2-5,Away win,5,✅ win
 12-20 19:00,PSV Eindhoven vs PEC Zwolle,1-0,Home win,4,✅ win
+12-21 20:45,FC Famalicao vs FC Porto,3-4,Away win,3,✅ win
 12-20 15:00,Olympiacos vs Panetolikos,4-0,Home win,3,✅ win
 12-20 14:00,Nottingham Forest vs Everton,2-1,Home win,3,✅ win
+12-21 20:00,Athletic Club vs Real Betis,2-1,Home win,2,✅ win
 12-21 17:00,Trabzonspor vs Kocaelispor,0-1,Home win,2,❌ loss
 12-21 00:00,Municipal vs Xelajú MC,1-1,Away win,2,❌ loss
 12-20 20:30,Santa Clara vs Vitória de Guimaraes,1-1,Under 2.5,2,✅ win
@@ -13,8 +16,13 @@ Kickoff (UTC),Match,Score,Pick,Sources,Result
 12-20 14:00,Sunderland vs Crystal Palace,2-2,Home or draw (1X),2,✅ win
 12-20 14:00,Brighton & Hove Albion vs Ipswich Town,4-0,Home win,2,✅ win
 12-20 14:00,Nottingham Forest vs Everton,2-1,Away win,2,❌ loss
-12-20 12:30,SV Darmstadt 98 vs SpVgg Greuther Fürth,2-0,Home or draw (1X),2,✅ win
-12-19 23:00,Once Caldas vs América de Cali,1-0,Under 2.5,2,✅ win
+12-21 20:00,Chelsea vs Aston Villa,0-2,Home win,1,❌ loss
+12-21 20:00,Chelsea vs Aston Villa,0-2,Home or draw (1X),1,❌ loss
+12-21 20:00,Chelsea vs Aston Villa,0-2,Home DNB,1,❌ loss
+12-21 20:00,Chelsea vs Aston Villa,0-2,Over 2.5,1,❌ loss
+12-21 20:00,Athletic Club vs Real Betis,2-1,Home or draw (1X),1,✅ win
+12-21 20:00,Athletic Club vs Real Betis,2-1,Over 1.5,1,✅ win
+12-21 18:45,Rio Ave vs Benfica,2-5,Over 1.5,1,✅ win
 12-21 17:00,Al Ittihad vs Al Shabab,4-4,Home or draw (1X),1,✅ win
 12-21 14:45,Al Riyadh vs Al Hilal,0-4,Away win,1,✅ win
 12-21 08:00,Macarthur FC vs Central Coast Mariners FC,2-3,Home win,1,❌ loss
@@ -51,11 +59,3 @@ Kickoff (UTC),Match,Score,Pick,Sources,Result
 12-20 15:30,C.D. Nacional vs Moreirense,1-1,Home or draw (1X),1,✅ win
 12-20 15:30,C.D. Nacional vs Moreirense,1-1,Under 2.5,1,✅ win
 12-20 15:30,Panathinaikos vs Iraklis,3-1,Over 1.5,1,✅ win
-12-20 15:15,Celta Vigo vs Atlético Madrid,0-2,Home DNB,1,❌ loss
-12-20 15:00,Sint-Truidense vs KV Kortrijk,5-1,Home win,1,✅ win
-12-20 15:00,Sint-Truidense vs KV Kortrijk,5-1,Over 2.5,1,✅ win
-12-20 14:30,SC Freiburg vs VfB Stuttgart,2-1,Home or draw (1X),1,✅ win
-12-20 14:30,SC Freiburg vs VfB Stuttgart,2-1,Away or draw (X2),1,❌ loss
-12-20 14:00,Torino vs Cagliari,1-0,Home or draw (1X),1,✅ win
-12-20 14:00,Torino vs Cagliari,1-0,Over 1.5,1,❌ loss
-12-20 14:00,Torino vs Cagliari,1-0,Under 2.5,1,✅ win
